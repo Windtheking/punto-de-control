@@ -1,0 +1,832 @@
+<title>Punto de Control</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Work+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,600&family=IBM+Plex+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f2f4ec;
+    --surface:#ffffff;
+    --surface-alt:#e7ebe0;
+    --ink:#131f18;
+    --ink-soft:#4c5a4f;
+    --ink-faint:#7c8a7e;
+    --border:#cbd4c2;
+    --verde:#39a900;
+    --verde-oscuro:#007832;
+    --navy:#00304d;
+    --purpura:#71277a;
+    --oro:#fdc300;
+    --team-a:#39a900;
+    --team-a-ink:#0f3d00;
+    --team-b:#00304d;
+    --team-b-ink:#00304d;
+    --buff:#b8860a;
+    --debuff:#71277a;
+    --card-back-a:#e2e8da;
+    --card-back-b:#d7ded0;
+    --card-stripe:rgba(0,48,77,.07);
+    --card-dash:rgba(0,48,77,.28);
+    --shadow:0 10px 30px -12px rgba(10,25,15,.28);
+    --radius-sm:5px;
+    --radius-md:9px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#0a1712;
+      --surface:#12201a;
+      --surface-alt:#182920;
+      --ink:#eef3ea;
+      --ink-soft:#a7b6a9;
+      --ink-faint:#728077;
+      --border:#25392c;
+      --verde:#4fc71a;
+      --verde-oscuro:#1c9a54;
+      --navy:#3c7ba8;
+      --purpura:#c465d1;
+      --oro:#ffd23d;
+      --team-a:#4fc71a;
+      --team-a-ink:#c9f0ae;
+      --team-b:#3c7ba8;
+      --team-b-ink:#cfe6f7;
+      --buff:#ffd23d;
+      --debuff:#c465d1;
+      --card-back-a:#213a2d;
+      --card-back-b:#1b3126;
+      --card-stripe:rgba(255,255,255,.055);
+      --card-dash:rgba(207,230,215,.3);
+      --shadow:0 14px 34px -14px rgba(0,0,0,.6);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#0a1712;
+    --surface:#12201a;
+    --surface-alt:#182920;
+    --ink:#eef3ea;
+    --ink-soft:#a7b6a9;
+    --ink-faint:#728077;
+    --border:#25392c;
+    --verde:#4fc71a;
+    --verde-oscuro:#1c9a54;
+    --navy:#3c7ba8;
+    --purpura:#c465d1;
+    --oro:#ffd23d;
+    --team-a:#4fc71a;
+    --team-a-ink:#c9f0ae;
+    --team-b:#3c7ba8;
+    --team-b-ink:#cfe6f7;
+    --buff:#ffd23d;
+    --debuff:#c465d1;
+    --card-back-a:#213a2d;
+    --card-back-b:#1b3126;
+    --card-stripe:rgba(255,255,255,.055);
+    --card-dash:rgba(207,230,215,.3);
+    --shadow:0 14px 34px -14px rgba(0,0,0,.6);
+  }
+
+  *{box-sizing:border-box;}
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:.001ms !important; transition-duration:.001ms !important;}
+  }
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:"Work Sans", ui-sans-serif, system-ui, sans-serif;
+    padding:clamp(14px,3vw,32px);
+    min-height:100vh;
+  }
+  .wrap{max-width:1180px;margin:0 auto;}
+
+  /* ---------- Hero ---------- */
+  .hero{text-align:center;margin-bottom:22px;}
+  .eyebrow{
+    font-family:"IBM Plex Mono", monospace;
+    font-size:11.5px; letter-spacing:.14em; text-transform:uppercase;
+    color:var(--verde-oscuro); font-weight:600;
+  }
+  h1{
+    font-size:clamp(30px,5vw,46px);
+    font-weight:900;
+    letter-spacing:-.01em;
+    margin:6px 0 6px;
+    text-wrap:balance;
+  }
+  .tagline{color:var(--ink-soft); font-size:15px; max-width:56ch; margin:0 auto; text-wrap:balance;}
+
+  /* ---------- Scoreboard ---------- */
+  .scoreboard{
+    display:grid;
+    grid-template-columns:1fr minmax(220px,340px) 1fr;
+    gap:10px;
+    align-items:stretch;
+    background:var(--navy);
+    border-radius:var(--radius-md);
+    padding:14px;
+    box-shadow:var(--shadow);
+    position:relative;
+    overflow:hidden;
+    margin-bottom:14px;
+  }
+  .scoreboard::before{
+    content:"";
+    position:absolute; left:0; right:0; top:0; height:4px;
+    background:linear-gradient(90deg,var(--verde),var(--oro),var(--purpura));
+  }
+  .team-panel{
+    background:rgba(255,255,255,.05);
+    border:1px solid rgba(255,255,255,.14);
+    border-radius:var(--radius-sm);
+    padding:12px 14px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:4px;
+    transition:box-shadow .25s ease, border-color .25s ease, transform .25s ease;
+  }
+  .team-panel.active{
+    border-color:var(--oro);
+    box-shadow:0 0 0 2px var(--oro) inset, 0 0 22px -4px rgba(253,195,0,.55);
+  }
+  .team-tag{
+    font-family:"IBM Plex Mono", monospace;
+    font-size:10px; letter-spacing:.16em; color:#c9d6df; text-transform:uppercase;
+  }
+  .team-name{
+    background:transparent; border:none; border-bottom:1px dashed rgba(255,255,255,.35);
+    color:#fff; font-family:"Work Sans"; font-weight:700; font-size:16px;
+    text-align:center; width:100%; padding:2px 4px; margin:2px 0;
+  }
+  .team-name:focus{outline:none; border-bottom-color:var(--oro);}
+  .team-a .score{color:var(--team-a);}
+  .team-b .score{color:var(--team-b);}
+  .score{
+    font-family:"IBM Plex Mono", monospace;
+    font-weight:700; font-size:38px; line-height:1;
+    -webkit-text-stroke:0px;
+    background:#fff; border-radius:4px; padding:2px 12px;
+    font-variant-numeric:tabular-nums;
+  }
+  .status-center{
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:8px; color:#fff; text-align:center; padding:6px 8px;
+  }
+  .turn-indicator{font-size:13px; color:#dce6da; letter-spacing:.02em;}
+  .turn-indicator strong{
+    display:block; font-size:19px; font-weight:800; color:var(--oro); margin-top:2px;
+  }
+  .deck-count{
+    font-family:"IBM Plex Mono", monospace; font-size:11px; color:#9db0a3;
+    letter-spacing:.04em;
+  }
+  .controls{display:flex; gap:8px; margin-top:4px; flex-wrap:wrap; justify-content:center;}
+  .ghost-btn{
+    font-family:"IBM Plex Mono", monospace; font-size:11px; letter-spacing:.06em;
+    text-transform:uppercase; color:#fff; background:rgba(255,255,255,.08);
+    border:1px solid rgba(255,255,255,.35); border-radius:4px; padding:6px 10px;
+    cursor:pointer; transition:background .2s ease, transform .15s ease;
+  }
+  .ghost-btn:hover{background:rgba(255,255,255,.2);}
+  .ghost-btn:active{transform:translateY(1px);}
+
+  /* ---------- Legend ---------- */
+  .legend{
+    background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-md);
+    padding:16px 18px; margin-bottom:14px; box-shadow:var(--shadow);
+  }
+  .legend h2{font-size:13px; text-transform:uppercase; letter-spacing:.1em; margin:0 0 10px; color:var(--ink-soft); font-family:"IBM Plex Mono",monospace;}
+  .legend-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:10px;}
+  .legend-item{
+    display:flex; gap:10px; align-items:flex-start; padding:10px; border-radius:var(--radius-sm);
+    background:var(--surface-alt); border:1px solid var(--border);
+  }
+  .legend-icon{
+    flex:none; width:34px; height:34px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-family:"IBM Plex Mono",monospace; font-weight:700; font-size:12px; color:#fff;
+  }
+  .legend-item.buff .legend-icon{background:var(--buff);}
+  .legend-item.debuff .legend-icon{background:var(--debuff);}
+  .legend-item h3{font-size:13.5px; margin:0 0 2px;}
+  .legend-item p{font-size:12.5px; color:var(--ink-soft); margin:0; line-height:1.4;}
+  .legend-rules{margin-top:12px; padding-top:12px; border-top:1px dashed var(--border); font-size:13px; color:var(--ink-soft); line-height:1.6;}
+
+  /* ---------- Board ---------- */
+  .board-wrap{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:var(--radius-md);
+    padding:16px;
+    box-shadow:var(--shadow);
+  }
+  .board{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(108px,1fr));
+    gap:10px;
+    perspective:1200px;
+  }
+  .board.locked{pointer-events:none; opacity:.85;}
+
+  .card{
+    background:none; border:none; padding:0; cursor:pointer;
+    aspect-ratio:3/4; position:relative;
+  }
+  .card-inner{
+    position:relative; width:100%; height:100%;
+    transition:transform .55s cubic-bezier(.2,.8,.3,1);
+    transform-style:preserve-3d;
+  }
+  .card.flipped .card-inner{transform:rotateY(180deg);}
+  .card-face{
+    position:absolute; inset:0; backface-visibility:hidden;
+    border-radius:var(--radius-sm); border:1px solid var(--border);
+    display:flex; flex-direction:column; overflow:hidden;
+  }
+  .card-front{
+    background:
+      repeating-linear-gradient(135deg, var(--card-stripe) 0 6px, transparent 6px 14px),
+      var(--card-back-a);
+    align-items:center; justify-content:center; gap:4px;
+  }
+  .card:nth-child(odd) .card-front{background:
+      repeating-linear-gradient(135deg, var(--card-stripe) 0 6px, transparent 6px 14px),
+      var(--card-back-b);}
+  .card-front::before{
+    content:"";
+    position:absolute; left:6px; top:8px; bottom:8px; width:0;
+    border-left:2px dashed var(--card-dash);
+  }
+  .card-id{
+    font-family:"IBM Plex Mono", monospace; font-size:10px; color:var(--ink-soft);
+    opacity:.8; position:absolute; top:5px; right:7px; letter-spacing:.03em;
+  }
+  .card-mark{font-size:22px; font-weight:800; color:var(--ink-soft); opacity:.55;}
+  .card-back{
+    transform:rotateY(180deg);
+    background:var(--surface); padding:7px 6px 5px;
+    justify-content:flex-start; gap:3px;
+  }
+  .card-back .stripe{
+    height:5px; margin:-7px -6px 5px; border-radius:2px 2px 0 0;
+  }
+  .card-back .cat{
+    font-family:"IBM Plex Mono", monospace; font-size:8.5px; letter-spacing:.03em;
+    color:var(--ink-faint); text-transform:uppercase; line-height:1.2;
+  }
+  .card-back .snippet{
+    font-size:10px; line-height:1.28; color:var(--ink); flex:1; overflow:hidden;
+  }
+  .card-back .wc-icon{font-family:"IBM Plex Mono",monospace; font-weight:800; font-size:19px;}
+  .card-back .wc-title{font-size:11px; font-weight:700; line-height:1.2;}
+  .card-back .result{
+    position:absolute; bottom:4px; right:5px; font-size:12px; font-weight:800;
+  }
+  .card:not(.flipped){pointer-events:auto;}
+  .card.used{cursor:default;}
+
+  /* ---------- Modal ---------- */
+  .modal-overlay{
+    position:fixed; inset:0; background:rgba(5,12,8,.72);
+    display:flex; align-items:center; justify-content:center; padding:20px;
+    z-index:50; backdrop-filter:blur(2px);
+  }
+  .modal-card{
+    background:var(--surface); width:min(560px,100%); border-radius:var(--radius-md);
+    overflow:hidden; box-shadow:0 30px 60px -18px rgba(0,0,0,.55);
+    animation:pop .28s cubic-bezier(.2,.8,.3,1);
+  }
+  @keyframes pop{from{transform:scale(.92); opacity:0;} to{transform:scale(1); opacity:1;}}
+  .modal-stripe{height:9px;}
+  .modal-body-wrap{padding:26px 28px 24px;}
+  .modal-kicker{
+    font-family:"IBM Plex Mono", monospace; font-size:11.5px; letter-spacing:.12em;
+    text-transform:uppercase; color:var(--ink-soft); margin-bottom:8px;
+  }
+  .modal-title{font-size:22px; font-weight:800; margin:0 0 10px; text-wrap:balance;}
+  .modal-body{font-size:16.5px; line-height:1.55; color:var(--ink); margin:0 0 22px;}
+  .modal-actions{display:flex; gap:10px; flex-wrap:wrap;}
+  .stamp-btn{
+    flex:1; min-width:150px; font-family:"IBM Plex Mono", monospace; font-weight:700;
+    font-size:13.5px; letter-spacing:.08em; text-transform:uppercase;
+    padding:14px 10px; border-radius:6px; cursor:pointer; border:2.5px solid transparent;
+    transition:transform .15s ease, filter .15s ease;
+  }
+  .stamp-btn:hover{transform:translateY(-1px) rotate(-.4deg); filter:brightness(1.05);}
+  .stamp-btn:active{transform:translateY(1px);}
+  .stamp-correct{background:var(--verde); border-color:var(--verde-oscuro); color:#fff;}
+  .stamp-incorrect{background:transparent; border-color:var(--navy); color:var(--navy);}
+  .stamp-continue{background:var(--navy); border-color:var(--navy); color:#fff; width:100%;}
+
+  /* ---------- Toast ---------- */
+  .toast{
+    position:fixed; left:50%; bottom:26px; transform:translateX(-50%);
+    background:var(--ink); color:var(--bg); padding:10px 18px; border-radius:6px;
+    font-size:13.5px; font-weight:600; z-index:60; box-shadow:var(--shadow);
+    animation:rise .25s ease;
+  }
+  @keyframes rise{from{opacity:0; transform:translate(-50%,8px);} to{opacity:1; transform:translate(-50%,0);}}
+
+  /* ---------- Endgame ---------- */
+  .end-card{text-align:center;}
+  .end-winner{
+    font-size:30px; font-weight:900; margin:6px 0 4px;
+  }
+  .end-scores{
+    display:flex; gap:14px; justify-content:center; margin:18px 0;
+    font-family:"IBM Plex Mono", monospace;
+  }
+  .end-scores div{background:var(--surface-alt); border-radius:6px; padding:10px 18px;}
+  .end-scores span{display:block; font-size:26px; font-weight:800;}
+
+  footer{
+    text-align:center; margin-top:18px; font-size:11.5px; color:var(--ink-faint);
+    font-family:"IBM Plex Mono", monospace; letter-spacing:.04em;
+  }
+
+  [hidden]{display:none !important;}
+</style>
+
+<div class="wrap">
+  <header class="hero">
+    <div class="eyebrow">SENA · Actividad de repaso técnico</div>
+    <h1>Punto de Control</h1>
+    <p class="tagline">Trivia por equipos sobre POES, inocuidad, SST y trazabilidad en la industria alimentaria.</p>
+  </header>
+
+  <section class="scoreboard">
+    <div class="team-panel team-a active" id="panel-a">
+      <span class="team-tag">Equipo</span>
+      <input class="team-name" id="name-a" value="Equipo A" maxlength="20">
+      <div class="score" id="score-a">00</div>
+    </div>
+
+    <div class="status-center">
+      <div class="turn-indicator">Turno de<strong id="turn-team-name">Equipo A</strong></div>
+      <div class="deck-count" id="deck-count">— fichas restantes</div>
+      <div class="controls">
+        <button class="ghost-btn" id="legend-btn" type="button">Reglas y comodines</button>
+        <button class="ghost-btn" id="reset-btn" type="button">Reiniciar partida</button>
+      </div>
+    </div>
+
+    <div class="team-panel team-b" id="panel-b">
+      <span class="team-tag">Equipo</span>
+      <input class="team-name" id="name-b" value="Equipo B" maxlength="20">
+      <div class="score" id="score-b">00</div>
+    </div>
+  </section>
+
+  <section class="legend" id="legend" hidden>
+    <h2>Comodines en juego</h2>
+    <div class="legend-grid">
+      <div class="legend-item buff">
+        <div class="legend-icon">×2</div>
+        <div><h3>Duplicador de puntos</h3><p>La siguiente respuesta correcta del equipo en turno vale el doble.</p></div>
+      </div>
+      <div class="legend-item buff">
+        <div class="legend-icon">+2</div>
+        <div><h3>Puntos gratis</h3><p>El equipo en turno suma 2 puntos de inmediato, sin responder nada.</p></div>
+      </div>
+      <div class="legend-item debuff">
+        <div class="legend-icon">⇄</div>
+        <div><h3>Robo de turno</h3><p>El equipo en turno debe voltear otra ficha ya mismo. Si sale pregunta y la falla, el punto pasa al equipo rival.</p></div>
+      </div>
+      <div class="legend-item debuff">
+        <div class="legend-icon">⏭</div>
+        <div><h3>Salto de turno</h3><p>El equipo rival pierde su siguiente turno por completo.</p></div>
+      </div>
+    </div>
+    <div class="legend-rules">
+      Cada ficha oculta es una pregunta técnica o un comodín — no se sabe cuál hasta voltearla. Al voltear una pregunta, el moderador escucha la respuesta del equipo en turno y marca en el panel si fue correcta o incorrecta. Al agotarse las fichas gana el equipo con más puntos.
+    </div>
+  </section>
+
+  <main class="board-wrap">
+    <section class="board" id="board" aria-live="polite"></section>
+  </main>
+
+  <footer>Formato de actividad de repaso — Programa técnico SENA</footer>
+</div>
+
+<div class="modal-overlay" id="modal-overlay" hidden>
+  <div class="modal-card">
+    <div class="modal-stripe" id="modal-stripe"></div>
+    <div class="modal-body-wrap">
+      <div class="modal-kicker" id="modal-kicker"></div>
+      <h2 class="modal-title" id="modal-title"></h2>
+      <p class="modal-body" id="modal-body"></p>
+      <div class="modal-actions" id="modal-actions"></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="end-overlay" hidden>
+  <div class="modal-card end-card">
+    <div class="modal-stripe" style="background:var(--oro);"></div>
+    <div class="modal-body-wrap">
+      <div class="modal-kicker">Partida finalizada</div>
+      <div class="end-winner" id="end-winner"></div>
+      <div class="end-scores">
+        <div><span id="end-score-a">0</span><small id="end-name-a">Equipo A</small></div>
+        <div><span id="end-score-b">0</span><small id="end-name-b">Equipo B</small></div>
+      </div>
+      <button class="stamp-btn stamp-continue" id="end-reset-btn" type="button">Jugar de nuevo</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script>
+(function(){
+  "use strict";
+
+  var TITULOS = [
+    { name:"Procedimientos Operativos Estandarizados", short:"POE / POES", questions:[
+      "¿Cómo se define el concepto de Procedimiento Operativo Estandarizado (POE) y cuál es su rol en garantizar la repetibilidad de los procesos en la industria alimentaria?",
+      "Al interpretar un documento de POE, ¿qué diferencia técnica existe entre el alcance del procedimiento y la frecuencia descrita para su ejecución?",
+      "En la aplicación práctica de los POES, ¿quién es el encargado directo de realizar las tareas de saneamiento y qué rol cumple el supervisor en la verificación?",
+      "¿Por qué es un requisito indispensable que la redacción de un POE sea clara, inequívoca y no sujeta a interpretaciones del operador de turno?",
+      "¿Qué tipos de registros y listas de verificación (checklists) deben completarse diariamente para validar que la aplicación del POE fue exitosa?"
+    ]},
+    { name:"Alimentos, Materias Primas e Insumos", short:"Materias primas", questions:[
+      "¿Cómo se define el concepto de materia prima básica en el contexto de la recepción de una planta procesadora de alimentos?",
+      "¿Cuál es la naturaleza biológica compartida por las materias primas del sector de alimentos y por qué esto las hace tan vulnerables al deterioro?",
+      "¿Cómo se clasifican las materias primas alimentarias de acuerdo con su origen (animal, vegetal y fúngico)?",
+      "¿Qué diferencia conceptual existe entre un ingrediente natural y un aditivo alimentario (o insumo auxiliar) en la formulación de alimentos?",
+      "¿Por qué la operación de selección de materias primas (por atributos físicos como tamaño o forma) se distingue de la operación de clasificación (por calidad)?"
+    ]},
+    { name:"Parámetros de Cuidado en la Manipulación de Alimentos", short:"Manipulación", questions:[
+      "¿Por qué se clasifican los alimentos en productos de \"alto riesgo\" y \"bajo riesgo\" sanitario al momento de establecer sus parámetros de manipulación?",
+      "¿Cuáles son los rangos de temperatura recomendados para el almacenamiento en frío que evitan la proliferación de microorganismos patógenos?",
+      "¿Qué medidas de higiene personal indispensables debe cumplir un manipulador de alimentos antes de entrar en contacto directo con los productos?",
+      "¿Qué técnicas operativas se deben aplicar durante el procesamiento para evitar la contaminación cruzada entre materias primas crudas y alimentos listos para el consumo?",
+      "¿Cómo influyen factores ambientales como la humedad relativa y el tiempo de exposición en el cuidado de los insumos secos (p. ej., cereales, harinas)?"
+    ]},
+    { name:"Normativa de Alimentos", short:"Normativa", questions:[
+      "¿Cómo define el Codex Alimentarius el concepto técnico de \"alimento\" para fines de su regulación y normalización internacional?",
+      "¿Cuál es la definición exacta de \"inocuidad alimentaria\" y en qué se diferencia conceptualmente de la \"calidad de un alimento\"?",
+      "¿Cómo distingue la normativa sanitaria entre una sustancia catalogada como \"aditivo\" y otra considerada un \"contaminante\"?",
+      "¿De qué manera las normas del Codex sirven como referencia internacional para dirimir diferencias comerciales y elaborar leyes sanitarias nacionales?",
+      "¿Qué importancia tiene el concepto de \"cultura de la inocuidad\" introducido recientemente en los Principios Generales de Higiene del Codex Alimentarius?"
+    ]},
+    { name:"Programas de Limpieza y Desinfección", short:"Limpieza y desinfección", questions:[
+      "¿Qué es un Plan de Saneamiento Básico en la industria alimentaria y cuáles son los programas mínimos que lo componen?",
+      "¿Cuál es la diferencia científica fundamental entre los términos \"limpieza\" (eliminar suciedad visible) y \"desinfección\" (reducir carga microbiana)?",
+      "¿Qué criterios se evalúan para clasificar las distintas zonas de una planta de alimentos según su nivel de riesgo higiénico (asepsia)?",
+      "¿Por qué es un error crítico aplicar un desinfectante químico sobre una superficie que no ha pasado previamente por un proceso de limpieza y enjuague previo?",
+      "¿Qué parámetros de aplicación de los desinfectantes químicos (como concentración, tiempo de contacto y temperatura) deben controlarse estrictamente?"
+    ]},
+    { name:"Normas de Seguridad y Salud en el Trabajo", short:"SST", questions:[
+      "¿Cuál es la finalidad primordial del Sistema de Gestión de la Seguridad y Salud en el Trabajo (SG-SST) en una fábrica de alimentos?",
+      "¿Cuáles son los riesgos laborales mecánicos y térmicos más recurrentes a los que se exponen los operarios en las líneas de cocción o corte?",
+      "¿Qué medidas de protección colectiva se deben implementar en zonas húmedas de lavado o producción para evitar resbalones, tropezones y caídas?",
+      "¿Por qué es vital evaluar la ergonomía de los puestos de trabajo para atenuar los efectos de tareas de empaque que implican posturas prolongadas o movimientos repetitivos?",
+      "¿Qué obligaciones normativas recaen sobre el trabajador en cuanto al autocuidado de su salud y el uso responsable de las instalaciones?"
+    ]},
+    { name:"Elementos de Protección Personal, Higiene Postural y Pausas Activas", short:"EPP y ergonomía", questions:[
+      "¿Qué tipo de guantes de protección (nitrilo, vinilo, malla de acero) deben usarse de acuerdo con el tipo de tarea realizada (preparación vs. corte de carnes)?",
+      "¿Qué características especiales debe tener el EPP térmico diseñado para los operarios que manipulan insumos dentro de cámaras frigoríficas o autoclaves?",
+      "¿Cuáles son los principios básicos de la mecánica corporal para levantar y transportar manualmente cargas pesadas sin dañar la columna vertebral?",
+      "¿Qué son las pausas activas en la jornada laboral, cada cuánto tiempo deben realizarse y qué beneficios fisiológicos aportan al aparato locomotor?",
+      "¿Cómo se ejecutan correctamente las pausas visuales recomendadas por la OMS para evitar la fatiga ocular en personal de monitoreo de pantallas de automatización?"
+    ]},
+    { name:"Residuos", short:"Residuos", questions:[
+      "¿Cómo define la normativa de economía circular la diferencia entre un \"residuo alimentario\" y un \"subproducto\" de la transformación de alimentos?",
+      "¿Cómo se clasifican los residuos generados en el sector alimentario y cuáles se catalogan como residuos peligrosos (p. ej., aceites de fritura usados, envases de químicos)?",
+      "¿Por qué un manejo y retiro inadecuado de los residuos orgánicos biodegradables puede comprometer gravemente la inocuidad de las áreas de producción?",
+      "¿Cuáles son los requisitos sanitarios y de construcción que deben cumplir los cuartos de almacenamiento temporal de basura para evitar la atracción de plagas?",
+      "¿Qué criterios rigen la separación en la fuente de residuos (por ejemplo, mediante el uso de códigos de colores en canecas) según la normativa de gestión de residuos?"
+    ]},
+    { name:"Herramientas TIC en la Cadena Alimentaria", short:"TIC", questions:[
+      "¿Qué es un Software de Trazabilidad Alimentaria y de qué manera ayuda a rastrear datos críticos como números de lote y fechas de caducidad?",
+      "¿Cómo se diferencian operativamente las herramientas TIC aplicadas a la trazabilidad \"hacia atrás\" (proveedores) de la trazabilidad \"hacia adelante\" (clientes)?",
+      "¿Qué ventajas aporta un sistema de planificación de recursos empresariales (ERP especializado en alimentos) frente a un ERP genérico?",
+      "¿Cómo facilita la conectividad con sensores IoT (Internet de las Cosas) el monitoreo de la temperatura en cámaras de frío y el registro de Puntos Críticos de Control?",
+      "¿De qué manera la tecnología de Intercambio Electrónico de Datos (EDI) agiliza la recepción de pedidos, la generación de albaranes y el cumplimiento logístico con distribuidores?"
+    ]}
+  ];
+
+  // Distinct green-to-navy hues per título, kept away from the gold/purple wildcard colors.
+  TITULOS.forEach(function(t, i){
+    var hue = 150 + i * 7;
+    t.color = "hsl(" + hue + ", 62%, 30%)";
+  });
+
+  var WILDCARDS = [
+    { id:"double", type:"buff", title:"Duplicador de Puntos", icon:"×2", desc:"El equipo en turno duplica los puntos de su próxima respuesta correcta." },
+    { id:"free2",  type:"buff", title:"Puntos Gratis",        icon:"+2", desc:"El equipo en turno suma 2 puntos de inmediato, sin responder nada." },
+    { id:"steal",  type:"debuff", title:"Robo de Turno",      icon:"⇄",  desc:"El equipo en turno debe voltear otra ficha ahora mismo. Si sale una pregunta y la responde mal, el punto pasa al equipo rival." },
+    { id:"skip",   type:"debuff", title:"Salto de Turno",     icon:"⏭",  desc:"El equipo rival pierde su siguiente turno." }
+  ];
+  var WILDCARD_COPIES = 2;
+
+  var els = {
+    board: document.getElementById("board"),
+    scoreA: document.getElementById("score-a"),
+    scoreB: document.getElementById("score-b"),
+    nameA: document.getElementById("name-a"),
+    nameB: document.getElementById("name-b"),
+    panelA: document.getElementById("panel-a"),
+    panelB: document.getElementById("panel-b"),
+    turnName: document.getElementById("turn-team-name"),
+    deckCount: document.getElementById("deck-count"),
+    legend: document.getElementById("legend"),
+    legendBtn: document.getElementById("legend-btn"),
+    resetBtn: document.getElementById("reset-btn"),
+    overlay: document.getElementById("modal-overlay"),
+    modalStripe: document.getElementById("modal-stripe"),
+    modalKicker: document.getElementById("modal-kicker"),
+    modalTitle: document.getElementById("modal-title"),
+    modalBody: document.getElementById("modal-body"),
+    modalActions: document.getElementById("modal-actions"),
+    toast: document.getElementById("toast"),
+    endOverlay: document.getElementById("end-overlay"),
+    endWinner: document.getElementById("end-winner"),
+    endScoreA: document.getElementById("end-score-a"),
+    endScoreB: document.getElementById("end-score-b"),
+    endNameA: document.getElementById("end-name-a"),
+    endNameB: document.getElementById("end-name-b"),
+    endResetBtn: document.getElementById("end-reset-btn")
+  };
+
+  var state = {};
+  var toastTimer = null;
+
+  function teamName(t){
+    var v = t === "A" ? els.nameA.value : els.nameB.value;
+    return (v && v.trim()) ? v.trim() : ("Equipo " + t);
+  }
+  function other(t){ return t === "A" ? "B" : "A"; }
+
+  function shuffle(arr){
+    for (var i = arr.length - 1; i > 0; i--){
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+    }
+    return arr;
+  }
+
+  function buildDeck(){
+    var deck = [];
+    var uid = 0;
+    TITULOS.forEach(function(t, ti){
+      t.questions.forEach(function(q){
+        deck.push({ uid: uid++, kind:"question", titleIdx: ti, text: q, used:false, result:null });
+      });
+    });
+    WILDCARDS.forEach(function(def){
+      for (var c = 0; c < WILDCARD_COPIES; c++){
+        deck.push({ uid: uid++, kind:"wildcard", def: def, used:false, result:null });
+      }
+    });
+    return shuffle(deck);
+  }
+
+  function newState(){
+    return {
+      deck: buildDeck(),
+      currentTeam: "A",
+      scores: { A:0, B:0 },
+      skipNext: { A:false, B:false },
+      doubleNext: { A:false, B:false },
+      awaitingStealPick: false,
+      modalOpen: false,
+      currentIsSteal: false,
+      ended: false
+    };
+  }
+
+  function showToast(msg){
+    els.toast.textContent = msg;
+    els.toast.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ els.toast.hidden = true; }, 2600);
+  }
+
+  function pad(n){ return String(n).padStart(2, "0"); }
+
+  function render(){
+    els.scoreA.textContent = pad(state.scores.A);
+    els.scoreB.textContent = pad(state.scores.B);
+    els.panelA.classList.toggle("active", state.currentTeam === "A" && !state.ended);
+    els.panelB.classList.toggle("active", state.currentTeam === "B" && !state.ended);
+    els.turnName.textContent = state.ended ? "—" : teamName(state.currentTeam);
+    var remaining = state.deck.filter(function(c){ return !c.used; }).length;
+    els.deckCount.textContent = remaining + " ficha" + (remaining === 1 ? "" : "s") + " restante" + (remaining === 1 ? "" : "s");
+    els.board.classList.toggle("locked", state.modalOpen || state.ended);
+  }
+
+  function cardFrontId(idx){ return "N.º " + pad(idx + 1); }
+
+  function buildBoard(){
+    els.board.innerHTML = "";
+    state.deck.forEach(function(card, idx){
+      var btn = document.createElement("button");
+      btn.className = "card";
+      btn.type = "button";
+      btn.setAttribute("aria-label", "Voltear ficha " + (idx + 1));
+
+      var inner = document.createElement("div");
+      inner.className = "card-inner";
+
+      var front = document.createElement("div");
+      front.className = "card-face card-front";
+      front.innerHTML = '<span class="card-id">' + cardFrontId(idx) + '</span><span class="card-mark">?</span>';
+
+      var back = document.createElement("div");
+      back.className = "card-face card-back";
+
+      if (card.kind === "question"){
+        var t = TITULOS[card.titleIdx];
+        back.innerHTML =
+          '<div class="stripe" style="background:' + t.color + '"></div>' +
+          '<div class="cat">' + t.short + '</div>' +
+          '<div class="snippet">' + card.text.slice(0, 78) + (card.text.length > 78 ? "…" : "") + '</div>' +
+          '<span class="result" id="result-' + card.uid + '"></span>';
+      } else {
+        var wc = card.def;
+        var color = wc.type === "buff" ? "var(--buff)" : "var(--debuff)";
+        back.innerHTML =
+          '<div class="stripe" style="background:' + color + '"></div>' +
+          '<div class="cat">' + (wc.type === "buff" ? "Comodín · Beneficio" : "Comodín · Penalización") + '</div>' +
+          '<div class="wc-icon" style="color:' + color + '">' + wc.icon + '</div>' +
+          '<div class="wc-title">' + wc.title + '</div>';
+      }
+
+      inner.appendChild(front);
+      inner.appendChild(back);
+      btn.appendChild(inner);
+      btn.addEventListener("click", function(){ onCardClick(card, btn); });
+
+      card.el = btn;
+      els.board.appendChild(btn);
+    });
+  }
+
+  function onCardClick(card, btn){
+    if (card.used || state.modalOpen || state.ended) return;
+    card.used = true;
+    btn.classList.add("flipped");
+    btn.classList.add("used");
+    state.modalOpen = true;
+    render();
+    setTimeout(function(){ openModal(card); }, 500);
+  }
+
+  function markResult(card, symbol, color){
+    var el = document.getElementById("result-" + card.uid);
+    if (el){ el.textContent = symbol; el.style.color = color; }
+  }
+
+  function closeModal(){
+    els.overlay.hidden = true;
+    state.modalOpen = false;
+  }
+
+  function afterResolve(){
+    closeModal();
+    if (checkEnd()) return;
+    render();
+  }
+
+  function advanceTurn(){
+    var nxt = other(state.currentTeam);
+    if (state.skipNext[nxt]){
+      state.skipNext[nxt] = false;
+      showToast(teamName(nxt) + " pierde su turno.");
+    } else {
+      state.currentTeam = nxt;
+    }
+  }
+
+  function applyWildcard(def){
+    var team = state.currentTeam;
+    switch (def.id){
+      case "double":
+        state.doubleNext[team] = true;
+        showToast(teamName(team) + " duplicará su próxima respuesta correcta.");
+        break;
+      case "free2":
+        state.scores[team] += 2;
+        showToast(teamName(team) + " suma 2 puntos gratis.");
+        break;
+      case "skip":
+        state.skipNext[other(team)] = true;
+        showToast(teamName(other(team)) + " perderá su siguiente turno.");
+        break;
+      case "steal":
+        showToast(teamName(team) + " debe voltear otra ficha ahora.");
+        break;
+    }
+  }
+
+  function openModal(card){
+    var isSteal = state.awaitingStealPick;
+    state.awaitingStealPick = false;
+    state.currentIsSteal = isSteal;
+
+    els.overlay.hidden = false;
+    els.modalActions.innerHTML = "";
+
+    if (card.kind === "question"){
+      var t = TITULOS[card.titleIdx];
+      els.modalStripe.style.background = t.color;
+      els.modalKicker.textContent = t.short + (isSteal ? " · Robo de turno" : "") + " — Turno de " + teamName(state.currentTeam);
+      els.modalTitle.textContent = "Pregunta";
+      els.modalBody.textContent = card.text;
+
+      var okBtn = document.createElement("button");
+      okBtn.className = "stamp-btn stamp-correct";
+      okBtn.type = "button";
+      okBtn.textContent = "✓ Respuesta correcta";
+      okBtn.addEventListener("click", function(){
+        var team = state.currentTeam;
+        var pts = state.doubleNext[team] ? 2 : 1;
+        state.doubleNext[team] = false;
+        state.scores[team] += pts;
+        card.result = "correct";
+        markResult(card, "✓", "var(--verde)");
+        showToast(teamName(team) + " suma " + pts + " punto" + (pts > 1 ? "s (duplicado)" : "") + ".");
+        advanceTurn();
+        afterResolve();
+      });
+
+      var badBtn = document.createElement("button");
+      badBtn.className = "stamp-btn stamp-incorrect";
+      badBtn.type = "button";
+      badBtn.textContent = "✕ Respuesta incorrecta";
+      badBtn.addEventListener("click", function(){
+        card.result = "incorrect";
+        markResult(card, "✕", "var(--navy)");
+        if (isSteal){
+          state.scores[other(state.currentTeam)] += 1;
+          showToast("Robo de turno: el punto pasa a " + teamName(other(state.currentTeam)) + ".");
+        } else {
+          showToast("Respuesta incorrecta. Sin puntos para nadie.");
+        }
+        advanceTurn();
+        afterResolve();
+      });
+
+      els.modalActions.appendChild(okBtn);
+      els.modalActions.appendChild(badBtn);
+
+    } else {
+      var wc = card.def;
+      var color = wc.type === "buff" ? "var(--buff)" : "var(--debuff)";
+      els.modalStripe.style.background = color;
+      els.modalKicker.textContent = wc.type === "buff" ? "Comodín · Beneficio" : "Comodín · Penalización";
+      els.modalTitle.textContent = wc.icon + "  " + wc.title;
+      els.modalBody.textContent = wc.desc;
+
+      var contBtn = document.createElement("button");
+      contBtn.className = "stamp-btn stamp-continue";
+      contBtn.type = "button";
+      contBtn.textContent = "Aplicar y continuar";
+      contBtn.addEventListener("click", function(){
+        applyWildcard(wc);
+        if (wc.id === "steal"){
+          state.awaitingStealPick = true;
+        } else {
+          advanceTurn();
+        }
+        afterResolve();
+      });
+      els.modalActions.appendChild(contBtn);
+    }
+  }
+
+  function checkEnd(){
+    var remaining = state.deck.filter(function(c){ return !c.used; }).length;
+    if (remaining > 0) return false;
+    state.ended = true;
+    var a = state.scores.A, b = state.scores.B;
+    els.endNameA.textContent = teamName("A");
+    els.endNameB.textContent = teamName("B");
+    els.endScoreA.textContent = a;
+    els.endScoreB.textContent = b;
+    els.endWinner.textContent = a === b ? "Empate técnico" : ("Gana " + teamName(a > b ? "A" : "B"));
+    els.endOverlay.hidden = false;
+    render();
+    return true;
+  }
+
+  function resetGame(){
+    state = newState();
+    els.endOverlay.hidden = true;
+    els.overlay.hidden = true;
+    buildBoard();
+    render();
+  }
+
+  els.legendBtn.addEventListener("click", function(){
+    els.legend.hidden = !els.legend.hidden;
+    els.legendBtn.textContent = els.legend.hidden ? "Reglas y comodines" : "Ocultar reglas";
+  });
+  els.resetBtn.addEventListener("click", function(){
+    if (confirm("¿Reiniciar la partida? Se perderá el marcador actual.")) resetGame();
+  });
+  els.endResetBtn.addEventListener("click", resetGame);
+  els.nameA.addEventListener("input", render);
+  els.nameB.addEventListener("input", render);
+
+  resetGame();
+})();
+</script>
